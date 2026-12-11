@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shuk Sefarad</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<style>
+main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+h1{font-size:64px;text-align:center}
+label{display:block;font-weight:600}
+input{width:100%;font:inherit;font-size:22px;padding:10px 12px;border:var(--line);border-radius:12px;background:var(--paper);color:var(--ink);margin-top:4px}
+#code{letter-spacing:.25em;text-transform:uppercase;font-weight:700;text-align:center}
+.avs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;border:0;padding:0;margin:0}
+.avs legend{font-weight:600;padding:0;margin-bottom:4px}
+.avs label{font-size:30px;text-align:center;border:3px solid transparent;border-radius:12px;padding:3px;cursor:pointer;background:#fff6}
+.avs input{position:absolute;opacity:0;width:1px;height:1px}
+.avs label:has(:checked){background:var(--paper);border-color:var(--ink)}
+.bar{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:8px}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q{padding:14px;text-align:center;font-size:24px;font-weight:600}
+.q .e{font-size:38px;line-height:1.2;display:block}
+.opts{display:grid;gap:12px}
+.opt{font-size:22px;font-weight:700;padding:14px 12px;min-height:64px;width:100%;text-align:center}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--sun)}
+.opt:disabled{cursor:default}
+.opt:disabled:not([aria-pressed=true]){opacity:.45}
+.mid .face{font-size:88px;line-height:1.1}
+.mid .big{font-size:60px}
+.card{padding:14px 18px;width:100%}
+body.good{background:#8fe0b4}body.bad{background:#ffc2ca}
+.err{color:#a5102b;font-weight:700;min-height:1.3em;margin:0}
+#net{text-align:center;font-size:15px;min-height:1.3em;margin:0;padding:0 16px 10px;font-weight:600}
+.he{direction:ltr}
+.timer i{transform-origin:left}
+.sub{margin:0;text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<div class="awning" aria-hidden="true"></div>
+<main id="app" aria-live="polite"></main>
+<p id="net" role="status"></p>
+<script type="module">
+import { Room, esc, rid, cleanCode, AVATARS, shuffle, seeded } from "../core.js";
+const $ = s => document.querySelector(s), app = $("#app");
+const store = { get: k => { try { return JSON.parse(localStorage.getItem("sef." + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem("sef." + k, JSON.stringify(v)); } catch {} } };
+let room, me, code = cleanCode(location.hash.slice(1)), S = null, lastN = 0, gotAt = 0, view = "", pick = null, shownAt = 0, shownKey = "", joined = false, online = 0, joinErr = "", started = 0;
+
+function joinForm() {
+  view = "join"; document.body.className = "";
+  const saved = store.get("me") || {}, av = AVATARS.includes(saved.av) ? saved.av : AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  app.innerHTML = `<h1>Shuk Sefarad<br><bdi dir="rtl">שוק ספרד</bdi></h1><p class="sub">The American Sephardi Experience</p>
+  <form id="f" class="opts">
+    <label>Game code<input id="code" required maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(code)}"></label>
+    <label>Your first and last name, so your score counts<input id="name" required maxlength="30" autocomplete="off" value="${esc(saved.name || "")}"></label>
+    <fieldset class="avs"><legend>Pick your market item</legend>${AVATARS.map(a => `<label><input type="radio" name="av" value="${a}" ${a === av ? "checked" : ""}>${a}</label>`).join("")}</fieldset>
+    <p class="err" role="alert">${esc(joinErr)}</p>
+    <button class="btn">Vamos! Let's go</button>
+  </form>`;
+  $("#f").onsubmit = e => {
+    e.preventDefault(); code = cleanCode($("#code").value);
+    const name = $("#name").value.trim().replace(/\s+/g, " ");
+    if (code.length < 6) { $(".err").textContent = "The game code has 6 letters and numbers."; return; }
+    if (!name) { $(".err").textContent = "Please type your name."; return; }
+    enter({ name, av: document.querySelector("[name=av]:checked").value });
+  };
+}
+async function enter(who) {
+  const old = store.get("game");
+  me = { pid: old && old.code === code ? old.pid : rid(12), ...who };
+  store.set("me", who); store.set("game", { code, pid: me.pid, ...who });
+  joined = false; joinErr = ""; started = Date.now(); S = null; lastN = 0; view = "";
+  room?.close(); msg("🧺", "Finding the game…", "", "connecting");
+  room = await Room.open(code, "p", onState, n => { online = n; netLine(); if (n) hello(); });
+}
+const hello = () => me && room?.send({ t: "j", pid: me.pid, name: me.name, av: me.av });
+function leave(reason) { room?.close(); room = null; me = null; joined = false; store.set("game", null); joinErr = reason; netLine(); joinForm(); }
+function netLine() {
+  const n = $("#net");
+  if (!room) n.textContent = "";
+  else if (!online) n.textContent = "Reconnecting… keep this page open.";
+  else if (!S && Date.now() - started > 7000) { if (!n.querySelector("button")) { n.innerHTML = `No game found with code ${esc(code)}. <button class="btn alt" type="button">Change code</button>`; n.querySelector("button").onclick = () => leave(""); } }
+  else if (S && Date.now() - gotAt > 9000) n.textContent = "Waiting for the big screen…";
+  else n.textContent = "";
+}
+function msg(face, big, small, key, cls = "", live = "") {
+  if (view === key) return; view = key; document.body.className = cls;
+  app.innerHTML = `${live}<div class="mid"><div class="face pop">${face}</div><div class="big" dir="auto">${big}</div>${small ? `<div class="sign card">${small}</div>` : ""}</div>`;
+}
+const topBar = r => `<div class="bar"><span>${esc(me.av)} <bdi>${esc(me.name)}</bdi></span><span>${(r ? r[2] : S.sc?.[me.pid] || 0).toLocaleString("en-US")} reales</span></div>`;
+
+function onState(m) {
+  if (m.t !== "s" || !me || m.n <= lastN) return;
+  lastN = m.n; S = m; gotAt = Date.now(); netLine();
+  if (m.rej?.[me.pid]) return leave(m.rej[me.pid] === "name" ? "That name is already taken. Add your middle initial." : "The teacher removed this name. Please join with your own name.");
+  joined = m.pl.includes(me.pid);
+  if (!joined) { hello(); if (!view || view === "connecting") msg("🧺", "Joining…", "", "connecting"); return; }
+  render();
+}
+function render() {
+  const r = S.res?.[me.pid]; // [correct?, gained, score, rank, streak, answered?]
+  if (S.ph === "lobby") return msg(esc(me.av), "You're in!", `<b><bdi>${esc(me.name)}</bdi></b>, you're in. Look at the big screen.`, "lobby");
+  if (S.ph === "ready") { pick = null; return msg("👀", `Question ${S.qi + 1} of ${S.total}`, `${esc(S.round)}${S.x2 ? " · <b>Double reales!</b>" : ""}`, "ready" + S.qi, "", topBar()); }
+  if (S.ph === "q") return question();
+  if (S.ph === "reveal" || S.ph === "board") {
+    const key = "res" + S.qi;
+    if (!r) return msg("🧺", "Get ready…", "You'll join at the next question.", key);
+    const right = `<div>Correct answer: <b class="he">${esc(S.right)}</b></div><div dir="ltr">${esc(S.why)}</div>`;
+    if (view !== key && navigator.vibrate) navigator.vibrate(r[0] ? [60, 50, 60] : 200);
+    return msg(r[0] ? "🎉" : r[5] ? "🙈" : "⏰", r[0] ? "Correct!" : r[5] ? "Not this time" : "Time's up", `${r[0] ? `<div><b>+${r[1].toLocaleString("en-US")} reales</b></div>` : ""}${r[4] > 1 ? `<div>🔥 ${r[4]} in a row</div>` : ""}${right}<div>You're in place <b>${r[3]}</b> of ${S.pl.length}.</div>`, key, r[0] ? "good" : "bad", topBar(r));
+  }
+  if (S.ph === "final") {
+    if (!r) return msg("👏", "Mazal bueno!", "", "final");
+    return msg(["🥇", "🥈", "🥉"][r[3] - 1] || "👏", r[3] === 1 ? "You won!" : "Mazal bueno!", `<div>Place <b>${r[3]}</b> of ${S.pl.length}</div><div>${r[2].toLocaleString("en-US")} reales · ${r[1]} of ${S.total} correct</div>`, "final", r[3] <= 3 ? "good" : "", topBar(r));
+  }
+}
+function question() {
+  const key = S.sid + S.qk;
+  if (shownKey !== key) { shownKey = key; shownAt = Date.now() - S.el; pick = null; }
+  if (S.ans.includes(me.pid) && pick === null) pick = -1; // answered before a page reload
+  if (view !== "q" + key) {
+    view = "q" + key; document.body.className = "";
+    const opts = shuffle(S.q.o.map((t, i) => [t, i]), seeded(me.pid + key)); // a different order on every phone
+    app.innerHTML = `${topBar()}<div class="timer" aria-hidden="true"><i></i></div>
+      <div class="sign q he"><span class="e">${esc(S.q.e)}</span>${esc(S.q.q)}</div>
+      <div class="opts">${opts.map(([t, i]) => `<button class="sign opt he" data-i="${i}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>
+      <p class="err" id="sent" style="color:inherit;text-align:center"></p>`;
+    app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (pick !== null || !b.isConnected || S.ph !== "q") return; // only buttons on the current question count
+      pick = +b.dataset.i; pickMs = Date.now() - shownAt; b.setAttribute("aria-pressed", "true");
+      if (navigator.vibrate) navigator.vibrate(30);
+      sendAnswer(); lock();
+    });
+  }
+  lock();
+}
+let pickMs = 0;
+function sendAnswer() { if (pick !== null && pick >= 0) room.send({ t: "a", pid: me.pid, k: S.qk, i: pick, ms: pickMs }); }
+function lock() {
+  const over = Date.now() - shownAt > S.dur;
+  app.querySelectorAll(".opt").forEach(b => b.disabled = pick !== null || over);
+  const s = $("#sent"); if (s) s.textContent = S.ans.includes(me.pid) ? "✓ Your answer is in. Good luck!" : pick !== null ? "Sending…" : over ? "Time's up" : "";
+}
+setInterval(() => {
+  netLine();
+  if (!S || S.ph !== "q" || !view.startsWith("q")) return;
+  const left = Math.max(0, 1 - (Date.now() - shownAt) / S.dur), t = $(".timer");
+  if (t) { t.firstChild.style.transform = `scaleX(${left})`; t.classList.toggle("low", left * S.dur < 5000); }
+  lock();
+}, 200);
+setInterval(() => { // keep resending until the teacher's screen confirms
+  if (!room || !me) return;
+  if (S?.ph === "q" && joined && pick !== null && !S.ans.includes(me.pid)) sendAnswer();
+}, 1200);
+setInterval(() => { if (room && me) hello(); }, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && room) { room.wake(); hello(); } });
+addEventListener("online", () => room?.wake());
+addEventListener("hashchange", () => { const c = cleanCode(location.hash.slice(1)); if (c && c !== code) { code = c; leave(""); } });
+
+const g = store.get("game");
+if (g && g.name && g.code && (!code || g.code === code)) { code = g.code; enter({ name: g.name, av: g.av }); } else joinForm();
+</script>
+</body>
+</html>

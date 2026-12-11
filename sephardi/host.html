@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Shuk Sefarad: Teacher</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<script>
+// Keep the teacher key out of the address bar, because this page is projected.
+(() => { const m = /(?:^#|&)k=([\w-]{43})/.exec(location.hash); if (m) { try { localStorage.setItem("sef.key", m[1]); } catch {} window.__k = m[1]; history.replaceState(null, "", location.pathname); } })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+<style>
+body{font-size:clamp(16px,2.4vh,28px);height:100dvh}
+main{flex:1;min-height:0;overflow:auto;width:100%;max-width:1500px;margin:0 auto;padding:2vh 24px 1vh;display:flex;flex-direction:column;gap:2vh}
+footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 24px;border-top:var(--line);background:var(--paper);font-size:16px}
+footer .btn{padding:.25em .8em;box-shadow:0 3px 0 var(--ink);border-width:3px}
+footer .sp{flex:1}
+footer label{display:flex;gap:8px;align-items:center}
+footer input[type=range]{accent-color:var(--leaf);width:110px}
+footer input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+h1{font-size:clamp(56px,11vh,130px)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.cards .sign{padding:22px;display:flex;flex-direction:column;gap:10px}
+.cards h2{font-size:clamp(40px,6.5vh,72px)}
+.cards p{margin:0;flex:1}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.lobby{display:grid;grid-template-columns:minmax(300px,auto) 1fr;gap:28px;flex:1;min-height:0}
+.join{padding:18px 26px;text-align:center;align-self:start}
+.join svg,.join img{width:min(32vh,330px);height:min(32vh,330px);display:block;margin:0 auto}
+.code{font-family:Rubik;font-weight:700;font-size:clamp(44px,8vh,88px);letter-spacing:.1em;line-height:1.1}
+.people{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;overflow:auto}
+.chip{padding:.2em .7em;font-weight:700;font-size:1.2em;border-width:3px;box-shadow:0 3px 0 var(--ink)}
+.chip:hover{background:var(--blush);text-decoration:line-through}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
+.huge{font-size:clamp(80px,22vh,240px)}
+.qbox{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1vh 30px;font-weight:700;font-size:clamp(28px,5.6vh,64px);line-height:1.25}
+.qbox .e{font-size:1.5em;line-height:1.15}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:18px;direction:rtl}
+.ans .sign{padding:1.6vh 20px;font-weight:700;font-size:clamp(22px,4vh,46px);text-align:center;position:relative;min-height:10vh;display:flex;align-items:center;justify-content:center;gap:.5em}
+.ans .yes{background:#8fe0b4}.ans .no{opacity:.5}
+.ans small{font-size:.6em;background:var(--ink);color:var(--paper);border-radius:99px;padding:.1em .6em}
+.why{padding:1.2vh 22px;font-size:clamp(18px,2.8vh,30px);text-align:center}
+.info{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:16px;font-size:1.15em}
+.timer{height:22px}
+.rank{list-style:none;margin:0 auto;padding:0;width:min(900px,100%);display:grid;gap:1.3vh}
+.rank li{display:flex;gap:16px;align-items:center;padding:1vh 22px;font-weight:700;font-size:clamp(20px,3.6vh,40px)}
+.rank bdi,.pod bdi{overflow:hidden;text-overflow:ellipsis}
+.rank span:last-child{margin-inline-start:auto}
+.rank li:first-child{background:#8fe0b4}
+.final{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;flex:1;min-height:0}
+.pods{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;text-align:center}
+.pod{display:flex;flex-direction:column;align-items:center;font-weight:700;min-width:0}
+.pod bdi{font-size:1.3em;max-width:100%}
+.pod .f{font-size:clamp(48px,10vh,110px);line-height:1.1}
+.pod .b{width:100%;border:var(--line);border-bottom:0;border-radius:14px 14px 0 0;display:flex;flex-direction:column;justify-content:center;color:#fff;background:var(--leaf)}
+.pod.p1 .b{background:var(--melon);height:34vh}.pod.p2 .b{height:24vh}.pod.p3 .b{height:17vh}
+.pod .b .big{font-size:clamp(50px,9vh,100px)}
+.tbl{padding:12px 18px;overflow:auto;min-height:0;max-height:66vh}
+table{border-collapse:collapse;width:100%}
+th,td{padding:5px 8px;text-align:start;border-bottom:1px solid #2a164033;font-variant-numeric:tabular-nums}
+th{font-size:.85em}
+.rev{overflow:auto;flex:1;min-height:0}
+.rev td{vertical-align:top}
+.fall{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fall i{position:absolute;top:-60px;font-style:normal;font-size:38px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.fall{display:none}}
+@media (max-width:900px){.cards,.lobby,.final{grid-template-columns:1fr}}
+.he{direction:ltr}
+.timer i{transform-origin:left}
+.ans{direction:ltr}
+.ans .sign{font-size:clamp(18px,3.1vh,36px);line-height:1.25}
+.qbox{font-size:clamp(26px,4.6vh,54px)}
+h1{font-size:clamp(48px,9vh,110px)}
+.cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.cards .sign{padding:16px}
+.cards h2{font-size:clamp(30px,4.2vh,46px)}
+.grp{margin:0;font-size:clamp(36px,5vh,56px)}
+</style>
+</head>
+<body>
+<div class="awning" aria-hidden="true"></div>
+<main id="app"></main>
+<footer>
+  <span id="net" role="status">Checking the connection…</span><span class="sp"></span>
+  <button class="btn alt" id="mute" type="button">Music on</button>
+  <label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></label>
+  <label class="btn alt"><span id="songname">Use my own lobby song</span><input type="file" id="song" accept="audio/*"></label>
+  <button class="btn alt" id="full" type="button">Full screen</button>
+</footer>
+<script type="module">
+import { Room, esc, rid, shuffle, AVATARS } from "../core.js";
+import { Music } from "../music.js";
+const $ = s => document.querySelector(s), app = $("#app"), music = new Music();
+const store = { get: k => { try { return JSON.parse(localStorage.getItem("sef." + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem("sef." + k, JSON.stringify(v)); } catch {} } };
+const ROUNDS = [["Round 1: The Port", 25000], ["Round 2: The Voyage", 30000], ["Round 3: The Republic", 30000]];
+const money = n => n.toLocaleString("en-US") + " reales", joinUrl = new URL("./", location.href).href;
+let bank, G = null, room, n = 0, online = 0, pending = null, lastTick = 0;
+// G = { sid, code, quiz, qi, ph, qk, opts:[text], right, start, dur, players:{pid:{name,av,score,streak,correct,time,a,last}}, rej }
+
+async function loadBank() {
+  const k = window.__k || (() => { try { return localStorage.getItem("sef.key"); } catch { return null; } })();
+  if (!k) throw 0;
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const f = await (await fetch("questions.enc.json", { cache: "no-cache" })).json();
+  const key = await crypto.subtle.importKey("raw", b64(k.replace(/-/g, "+").replace(/_/g, "/") + "="), "AES-GCM", false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(f.iv) }, key, b64(f.data))));
+}
+const quiz = () => bank.find(z => z.id === G.quiz), Q = () => quiz().questions[G.qi], list = () => Object.entries(G.players);
+const roundOf = i => Math.min(2, Math.floor(i / 5)), isX2 = i => i === quiz().questions.length - 1;
+const ranked = () => list().map(([pid, p]) => ({ pid, ...p })).sort((a, b) => b.score - a.score || b.correct - a.correct || a.time - b.time);
+const save = () => store.set("host", { ...G, saved: Date.now() });
+
+// ---------- messages ----------
+function state() {
+  const m = { t: "s", n: n = Math.max(n + 1, Date.now()), sid: G.sid, ph: G.ph, qi: G.qi, total: quiz().questions.length, pl: list().map(x => x[0]), rej: G.rej };
+  if (G.qi >= 0) { m.round = ROUNDS[roundOf(G.qi)][0]; m.x2 = isX2(G.qi) ? 1 : 0; m.qk = G.qk; }
+  if (G.ph === "q" || G.ph === "ready") m.sc = Object.fromEntries(list().map(([k, p]) => [k, p.score]));
+  if (G.ph === "q") Object.assign(m, { q: { e: Q().e, q: Q().q, o: G.opts }, dur: G.dur, el: Date.now() - G.start, ans: list().filter(([, p]) => p.a).map(x => x[0]) });
+  if (["reveal", "board", "final"].includes(G.ph)) {
+    m.right = Q().a[0]; m.why = Q().why; m.res = {};
+    ranked().forEach((p, i) => { if (p.last || G.ph === "final") m.res[p.pid] = G.ph === "final" ? [1, p.correct, p.score, i + 1, p.streak, 1] : [p.last.ok, p.last.got, p.score, i + 1, p.streak, p.last.did]; });
+  }
+  return m;
+}
+const push = () => { clearTimeout(pending); pending = null; if (room && G) room.send(state()); };
+const pushSoon = () => { pending ??= setTimeout(push, 250); };
+function onMsg(m) {
+  if (!G || typeof m.pid !== "string" || !/^[A-Z0-9]{12}$/.test(m.pid)) return;
+  if (m.t === "j") {
+    const known = Object.hasOwn(G.players, m.pid);
+    if (known) { G.players[m.pid].seen = Date.now(); return; }
+    if (G.rej[m.pid]) return pushSoon();
+    if (G.ph === "final" || list().length >= 80) return;
+    const name = String(m.name || "").replace(/[\p{Cc}\p{Cf}]/gu, "").trim().replace(/\s+/g, " ").slice(0, 30);
+    if (!name) return;
+    if (list().some(([, p]) => p.name.toLowerCase() === name.toLowerCase())) { G.rej[m.pid] = "name"; return pushSoon(); }
+    G.players[m.pid] = { name, av: AVATARS.includes(m.av) ? m.av : "🍋", score: 0, streak: 0, correct: 0, time: 0, a: null, last: null, seen: Date.now() };
+    music.sfx("pop"); save(); pushSoon(); if (G.ph === "lobby") people(); counts();
+  } else if (m.t === "a") {
+    const p = Object.hasOwn(G.players, m.pid) && G.players[m.pid];
+    if (!p) return; p.seen = Date.now();
+    if (G.ph !== "q" || m.k !== G.qk || p.a || !Number.isInteger(m.i) || m.i < 0 || m.i > 3) return;
+    const el = Date.now() - G.start, ms = Math.round(Math.min(G.dur, el, Math.max(el - 3000, +m.ms || 0, 0))); // allows for slow connections, but not for faked times
+    p.a = { i: m.i, ms }; save(); pushSoon(); counts();
+    const active = list().filter(([, x]) => x.a || Date.now() - x.seen < 14000);
+    if (active.every(([, x]) => x.a)) setTimeout(() => G.ph === "q" && m.k === G.qk && reveal(), 700);
+  }
+}
+async function openRoom(code) { room?.close(); online = 0; room = await Room.open(code, "h", onMsg, k => { online = k; net(); push(); }); net(); }
+function net() { online = room ? room.online() : 0; $("#net").textContent = online ? `🟢 Connected (${online} of 4 relays)` : "🔴 Connecting… If this stays red, try another Wi-Fi or your phone's hotspot."; }
+setInterval(() => { net(); if (G && room) push(); }, 2000);
+
+// ---------- screens ----------
+const go = (html, act) => { app.innerHTML = html; for (const [sel, fn] of Object.entries(act || {})) { const b = $(sel); if (b) b.onclick = fn; } const main = $("[data-next]"); if (main) main.focus({ preventScroll: true }); };
+function home() {
+  document.title = "Shuk Sefarad: Teacher"; G = null; music.stop();
+  const s = store.get("host"), ok = s && bank.some(z => z.id === s.quiz) && Date.now() - s.saved < 7 * 864e5 && Object.keys(s.players).length;
+  const card = z => `<section class="sign"><h2>${esc(z.title)}</h2><p>${esc(z.level)} · ${z.questions.length} questions</p><div class="row"><button class="btn" id="go-${z.id}">Start a game</button><button class="btn alt" id="rev-${z.id}">Review questions</button></div></section>`;
+  go(`<div class="head"><h1>Shuk Sefarad <bdi dir="rtl">שוק ספרד</bdi></h1>${ok ? `<button class="btn alt" id="resume">${s.ph === "final" ? "See the last results" : "Continue the last game"} (${esc(s.code)})</button>` : ""}</div>
+    <p style="margin:0">The American Sephardi Experience. Each correct answer earns 600 to 1,000 reales depending on speed, plus a bonus for streaks. The last question is worth double. You move the game forward with the buttons or the space bar.</p>
+    <h2 class="grp">Weekly games</h2><div class="cards">${bank.filter(z => z.group === "week").map(card).join("")}</div>
+    <h2 class="grp">Phase reviews</h2><div class="cards">${bank.filter(z => z.group === "phase").map(card).join("")}</div>`,
+    { "#resume": () => resume(s), ...Object.fromEntries(bank.flatMap(z => [["#go-" + z.id, () => lobby(z.id)], ["#rev-" + z.id, () => review(z)]])) });
+  if (!room) openRoom("CHECK" + rid(8)); // only tests the connection
+}
+function review(z) {
+  go(`<div class="head"><h2 style="font-size:48px">${esc(z.title)}</h2><button class="btn" id="back">Back</button></div>
+  <div class="sign rev tbl" style="max-height:none" tabindex="0"><table><thead><tr><th>#</th><th>Question</th><th>Correct</th><th>Other answers</th><th>Explanation shown after</th></tr></thead><tbody>
+  ${z.questions.map((q, i) => `<tr><td>${i + 1}</td><td class="he">${esc(q.e)} ${esc(q.q)}</td><td class="he"><b>${esc(q.a[0])}</b></td><td class="he">${q.a.slice(1).map(esc).join(" · ")}</td><td dir="ltr">${esc(q.why)}</td></tr>`).join("")}</tbody></table></div>`, { "#back": home });
+}
+function lobby(id) {
+  const code = rid(6);
+  G = { sid: rid(6), code, quiz: id, qi: -1, ph: "lobby", qk: "", players: {}, rej: {} };
+  music.init(); openRoom(code); showLobby();
+}
+function resume(s) {
+  G = s; music.init(); openRoom(G.code);
+  list().forEach(([, p]) => p.seen = 0);
+  if (G.ph === "lobby") showLobby(); else if (G.ph === "final") showFinal(); else if (G.ph === "board") board(); else if (G.ph === "reveal") showReveal(); else ready(G.qi);
+}
+function showLobby() {
+  music.play("lobby");
+  const url = joinUrl + "#" + G.code;
+  let qr = ""; try { const c = qrcode(0, "M"); c.addData(url); c.make(); qr = c.createSvgTag({ scalable: true, margin: 2 }); } catch {}
+  go(`<div class="head"><h1>${esc(quiz().title)}</h1><button class="btn" data-next id="start" disabled>Start the game</button></div>
+  <div class="lobby"><div class="sign join">${qr || ""}<div>${qr ? "Scan, or go to" : "Go to"} <b>${esc(joinUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</b><br>and type this code:</div><div class="code">${G.code}</div></div>
+  <div><p style="margin:0 0 10px;font-weight:700" id="cnt"></p><div class="people" id="people"></div></div></div>`, { "#start": () => ready(0) });
+  people();
+}
+function people() {
+  const box = $("#people"); if (!box) return;
+  box.innerHTML = list().map(([pid, p]) => `<button class="sign chip" data-p="${pid}" title="Remove this player" aria-label="Remove ${esc(p.name)}">${esc(p.av)} <bdi>${esc(p.name)}</bdi></button>`).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { G.rej[b.dataset.p] = "out"; delete G.players[b.dataset.p]; save(); push(); people(); });
+  const k = list().length; $("#cnt").textContent = k ? `${k} ${k === 1 ? "player" : "players"} in the shuk. Click a name to remove it. Use first and last names for credit.` : "Waiting for players…"; $("#start").disabled = !k;
+}
+function ready(i) {
+  const q = quiz().questions[i], r = roundOf(i);
+  Object.assign(G, { qi: i, ph: "ready", qk: i + rid(4), dur: ROUNDS[r][1], opts: shuffle(q.a) });
+  list().forEach(([, p]) => { p.a = null; p.last = null; });
+  save(); push(); music.play("shuk"); music.sfx("ready");
+  go(`<div class="center"><div class="big he" style="font-size:8vh">${esc(ROUNDS[r][0])}</div><div class="big huge pop">${i + 1} / ${quiz().questions.length}</div>${isX2(i) ? `<div class="sign why"><b>Double reales on this one!</b></div>` : ""}</div>`);
+  const k = G.qk; setTimeout(() => { if (G && G.qk === k && G.ph === "ready") ask(); }, 3500);
+}
+const answersHtml = fn => `<div class="ans">${G.opts.map((o, i) => fn(o, i)).join("")}</div>`;
+function ask() {
+  Object.assign(G, { ph: "q", start: Date.now() }); lastTick = 0; save(); push();
+  go(`<div class="info"><span>${G.qi + 1} / ${quiz().questions.length}${isX2(G.qi) ? " · Double reales" : ""}</span><span id="cnt"></span><span><span id="sec"></span> <button class="btn alt" id="skip">End now</button></span></div>
+  <div class="timer" aria-hidden="true"><i></i></div>
+  <div class="sign qbox he"><div class="e">${esc(Q().e)}</div><div>${esc(Q().q)}</div></div>
+  ${answersHtml(o => `<div class="sign he">${esc(o)}</div>`)}`, { "#skip": reveal });
+  counts();
+}
+function counts() { if (G?.ph === "q" && $("#cnt")) $("#cnt").textContent = `${list().filter(([, p]) => p.a).length} of ${list().length} answered`; }
+setInterval(() => {
+  if (!G || G.ph !== "q") return;
+  const el = Date.now() - G.start, left = Math.max(0, G.dur - el), t = $(".timer");
+  if (t) { t.firstChild.style.transform = `scaleX(${left / G.dur})`; t.classList.toggle("low", left < 5000); $("#sec").textContent = Math.ceil(left / 1000); }
+  music.tense = left < 8000;
+  const s = Math.ceil(left / 1000); if (left > 0 && left <= 5000 && s !== lastTick) { lastTick = s; music.sfx("tick"); }
+  if (el > G.dur + 1500) reveal(); // short wait for answers still on their way
+}, 100);
+function reveal() {
+  if (G.ph !== "q") return;
+  const right = G.opts.indexOf(Q().a[0]), x = isX2(G.qi) ? 2 : 1;
+  list().forEach(([, p]) => {
+    const ok = p.a && p.a.i === right; let got = 0;
+    if (ok) { p.streak++; p.correct++; got = x * (600 + Math.round(400 * (1 - p.a.ms / G.dur)) + Math.min(p.streak - 1, 4) * 50); } else p.streak = 0;
+    p.score += got; p.time += p.a ? p.a.ms : G.dur; p.last = { ok: ok ? 1 : 0, got, did: p.a ? 1 : 0 };
+  });
+  G.ph = "reveal"; save(); push(); music.play("hevenu"); music.sfx("reveal"); showReveal();
+}
+function showReveal() {
+  music.play("hevenu");
+  const right = G.opts.indexOf(Q().a[0]), c = [0, 0, 0, 0]; list().forEach(([, p]) => p.a && c[p.a.i]++);
+  const last = G.qi === quiz().questions.length - 1;
+  go(`<div class="info"><span>${G.qi + 1} / ${quiz().questions.length}</span><span>${c[right]} of ${list().length} got it right</span><button class="btn" data-next id="nx">${last ? "Show the winners" : "Scores"}</button></div>
+  <div class="sign qbox he"><div class="e">${esc(Q().e)}</div><div>${esc(Q().q)}</div></div>
+  ${answersHtml((o, i) => `<div class="sign he ${i === right ? "yes" : "no"}">${i === right ? "✓ " : ""}${esc(o)} <small>${c[i]}</small></div>`)}
+  <div class="sign why" dir="ltr">${esc(Q().why)}</div>`, { "#nx": () => last ? final() : board() });
+}
+function board() {
+  G.ph = "board"; save(); push(); music.play("hevenu");
+  go(`<div class="info"><h2 style="font-size:9vh" >Who's ahead?</h2><button class="btn" data-next id="nx">Next question</button></div>
+  <ol class="rank">${ranked().slice(0, 5).map((p, i) => `<li class="sign pop" style="animation-delay:${i * 90}ms"><span>${i + 1}</span><span>${esc(p.av)}</span><bdi>${esc(p.name)}</bdi>${p.streak > 2 ? `<span>🔥 ${p.streak}</span>` : ""}<span>${money(p.score)}</span></li>`).join("")}</ol>`, { "#nx": () => ready(G.qi + 1) });
+}
+function final() { G.ph = "final"; save(); push(); showFinal(); music.sfx("fanfare"); }
+function showFinal() {
+  music.play("finale");
+  const r = ranked(), total = quiz().questions.length, pod = [r[1], r[0], r[2]];
+  go(`<div class="fall" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-duration:${4 + (i * 7) % 5}s;animation-delay:-${(i * 13) % 9}s">${i % 2 && r[0] ? esc(r[0].av) : AVATARS[i % AVATARS.length]}</i>`).join("")}</div>
+  <div class="head"><h1>${r[0] ? `Mazal bueno, <bdi>${esc(r[0].name)}</bdi>!` : "Mazal bueno!"}</h1><div class="row"><button class="btn" id="csv">Download results</button><button class="btn alt" id="home">New game</button></div></div>
+  <div class="final"><div class="pods">${pod.map((p, i) => { const pl = [2, 1, 3][i]; return p ? `<div class="pod p${pl} pop"><div class="f">${esc(p.av)}</div><bdi>${esc(p.name)}</bdi><div class="b"><div class="big">${pl}</div>${money(p.score)}</div></div>` : "<div></div>"; }).join("")}</div>
+  <div class="sign tbl" tabindex="0"><table><thead><tr><th>Place</th><th>Name</th><th>Reales</th><th>Correct</th></tr></thead><tbody>${r.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.av)} <bdi>${esc(p.name)}</bdi></td><td>${money(p.score)}</td><td>${p.correct} / ${total}</td></tr>`).join("")}</tbody></table></div></div>`,
+  { "#home": () => { room?.close(); room = null; home(); }, "#csv": () => {
+    const cell = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
+    const rows = [["Place", "Name", "Score", "Correct", "Out of", "Total answer time (seconds)"], ...r.map((p, i) => [i + 1, p.name, p.score, p.correct, total, (p.time / 1000).toFixed(1)])];
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(x => x.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+    a.download = `sefarad-${G.quiz}-${new Date().toLocaleDateString("en-CA")}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } });
+}
+
+// ---------- controls ----------
+$("#mute").onclick = () => { music.setMuted(!music.muted); $("#mute").textContent = music.muted ? "Music off" : "Music on"; };
+$("#vol").oninput = e => music.setVolume(+e.target.value);
+$("#song").onchange = e => { const f = e.target.files[0]; if (!f) return; music.useFile(URL.createObjectURL(f)); $("#songname").textContent = "🎵 " + f.name.slice(0, 24); };
+$("#full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+addEventListener("keydown", e => { if (e.code === "Space" && !e.repeat && !e.target.closest("button,input,label")) { const b = $("[data-next]"); if (b && !b.disabled) { e.preventDefault(); b.click(); } } });
+addEventListener("beforeunload", e => { if (G && !["lobby", "final"].includes(G.ph)) e.preventDefault(); });
+try { const wl = async () => { if (!document.hidden) await navigator.wakeLock?.request("screen"); }; wl().catch(() => {}); document.addEventListener("visibilitychange", () => { wl().catch(() => {}); if (!document.hidden) room?.wake(); }); } catch {}
+
+try { bank = await loadBank(); home(); }
+catch { $("footer").hidden = true; $("footer").style.display = "none"; go(`<div class="center"><h1>Teacher screen</h1><div class="sign why">Open this page with your private teacher link.<br><a href="./">Students: join the game here.</a></div></div>`); }
+</script>
+</body>
+</html>
